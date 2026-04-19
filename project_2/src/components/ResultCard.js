@@ -5,14 +5,21 @@ import { motion } from "framer-motion";
 const ResultCard = ({ prediction, confidence, risk }) => {
   if (!prediction) return null;
 
-  // Choose background color based on prediction
-  const isCKD = prediction.toLowerCase().includes("ckd");
-  const bgColor = isCKD
-    ? "rgba(255, 99, 99, 0.15)" // light red for CKD detected
-    : "rgba(99, 255, 132, 0.15)"; // light green for No CKD
+  // ✅ Confidence already in %
+  const confidencePercent = confidence
+    ? Number(confidence).toFixed(1)
+    : "0";
 
-  const borderColor = isCKD ? "#ff4d4d" : "#4CAF50";
-  const textColor = isCKD ? "#b30000" : "#006600";
+  // 🔥 FIX: use risk instead of prediction
+  const isHighRisk = risk?.toLowerCase() === "high";
+
+  // 🎨 Color based on risk
+  const bgColor = isHighRisk
+    ? "rgba(255, 99, 99, 0.15)"   // red
+    : "rgba(99, 255, 132, 0.15)"; // green
+
+  const borderColor = isHighRisk ? "#ff4d4d" : "#4CAF50";
+  const textColor = isHighRisk ? "#b30000" : "#006600";
 
   return (
     <motion.div
@@ -31,13 +38,15 @@ const ResultCard = ({ prediction, confidence, risk }) => {
           textAlign: "center",
         }}
       >
-        <h4 style={{ color: textColor, fontWeight: "bold", marginBottom: "10px" }}>
+        <h4 style={{ color: textColor, fontWeight: "bold" }}>
           Prediction: {prediction}
         </h4>
-        <p style={{ fontSize: "18px", color: "#333" }}>
-          <strong>Confidence:</strong> {confidence}%
+
+        <p style={{ fontSize: "18px" }}>
+          <strong>Confidence:</strong> {confidencePercent}%
         </p>
-        <p style={{ fontSize: "18px", color: "#333" }}>
+
+        <p style={{ fontSize: "18px" }}>
           <strong>Risk Level:</strong> {risk}
         </p>
       </Card>
